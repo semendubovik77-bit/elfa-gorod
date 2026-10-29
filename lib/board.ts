@@ -1,0 +1,28 @@
+export type BoardCell = { id:number; name:string; price:number|null; rent:number; emoji:string; description:string; kind:"property"|"bonus"|"special" };
+export const board: BoardCell[] = [
+{id:1,name:"Пекарня «Золотая Корочка»",price:350,rent:50,emoji:"🥖",description:"Старая городская пекарня. Свежий хлеб, ароматные булочки и сладкие пироги приносят небольшой, но стабильный доход.",kind:"property"},
+{id:2,name:"Бонус",price:null,rent:0,emoji:"🎁",description:"Ручное начисление или списание администратором.",kind:"bonus"},
+{id:3,name:"Магазин игрушек «Весёлый Бобр»",price:350,rent:50,emoji:"🧸",description:"Яркий магазин игрушек, настольных игр и подарков. Популярный семейный бизнес.",kind:"property"},
+{id:4,name:"Парк",price:850,rent:0,emoji:"🌳",description:"Большой городской парк с аллеями, фонтанами и скамейками. Доход и аренду настраивает администратор.",kind:"property"},
+{id:5,name:"Дом эльфов",price:400,rent:60,emoji:"🏠",description:"Усиливает влияние игрока: чем больше таких домов, тем сильнее позиции.",kind:"property"},
+{id:6,name:"Бонус",price:null,rent:0,emoji:"🎁",description:"Ручное начисление или списание администратором.",kind:"bonus"},
+{id:7,name:"Дом эльфов",price:400,rent:60,emoji:"🏠",description:"Усиливает влияние игрока: чем больше таких домов, тем сильнее позиции.",kind:"property"},
+{id:8,name:"Дом Деда Мороза",price:1500,rent:200,emoji:"🎅",description:"Легендарное место: особые события, подарки и штрафы задаются правилами партии.",kind:"property"},
+{id:9,name:"Бонус",price:null,rent:0,emoji:"🎁",description:"Ручное начисление или списание администратором.",kind:"bonus"},
+{id:10,name:"Дом эльфов",price:400,rent:60,emoji:"🏠",description:"Усиливает влияние игрока: чем больше таких домов, тем сильнее позиции.",kind:"property"},
+{id:11,name:"Дом эльфов",price:400,rent:60,emoji:"🏠",description:"Усиливает влияние игрока: чем больше таких домов, тем сильнее позиции.",kind:"property"},
+{id:12,name:"Бонус",price:null,rent:0,emoji:"🎁",description:"Ручное начисление или списание администратором.",kind:"bonus"},
+{id:13,name:"Кинотеатр «КосмоФильм»",price:600,rent:100,emoji:"🎬",description:"Кинотеатр с большими экранами. Доход может расти по настройкам партии.",kind:"property"},
+{id:14,name:"Северный вокзал",price:700,rent:100,emoji:"🚂",description:"Главные ворота города. Выплаты владельцу настраиваются.",kind:"property"},
+{id:15,name:"Бонус",price:null,rent:0,emoji:"🎁",description:"Ручное начисление или списание администратором.",kind:"bonus"},
+{id:16,name:"Электростанция «ЭнергоПлюс»",price:1000,rent:150,emoji:"⚡",description:"Обеспечивает город электричеством. Доход зависит от правил партии.",kind:"property"},
+{id:17,name:"Водоканал «Чистая Капля»",price:1000,rent:150,emoji:"💧",description:"Стратегический объект, обеспечивающий город водой.",kind:"property"},
+{id:18,name:"Отель «Гранд Сити»",price:1000,rent:200,emoji:"🏨",description:"Роскошный отель с высокой арендой.",kind:"property"},
+{id:19,name:"Бонус",price:null,rent:0,emoji:"🎁",description:"Ручное начисление или списание администратором.",kind:"bonus"},
+{id:20,name:"Рынок",price:700,rent:100,emoji:"🛒",description:"Место торговли, сделок, риска и возможных финансовых событий.",kind:"property"},
+{id:21,name:"Дом эльфов",price:400,rent:60,emoji:"🏠",description:"Усиливает влияние игрока: чем больше таких домов, тем сильнее позиции.",kind:"property"},
+{id:22,name:"Пиццерия «Три Сыра»",price:600,rent:100,emoji:"🍕",description:"Популярное место встреч с постоянными клиентами.",kind:"property"},
+{id:23,name:"Книжный магазин «Чернильница»",price:400,rent:60,emoji:"📚",description:"Книги, карты и редкие издания со стабильным доходом.",kind:"property"},
+{id:24,name:"Тюрьма",price:null,rent:0,emoji:"🔒",description:"Игрок может выйти за 300 игровых рублей.",kind:"special"},
+{id:25,name:"В тюрьму",price:null,rent:0,emoji:"🚔",description:"Отправляет игрока в тюрьму согласно правилам партии.",kind:"special"}
+];
