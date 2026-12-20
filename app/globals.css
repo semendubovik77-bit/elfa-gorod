@@ -55,3 +55,73 @@ select.field{appearance:auto}
 @media(min-width:720px){.wrap{padding:28px 22px 42px}.top{padding-top:36px;padding-bottom:36px}.card{padding:25px}.nav button{font-size:13px}.balance{padding:28px 30px}}
 @media(max-width:480px){.top{padding:25px 18px}.wrap{padding:14px 12px 28px}.card{padding:17px;border-radius:17px}.balance{padding:20px;border-radius:20px}.amount{font-size:38px}.nav{gap:5px}.nav button{min-width:84px;padding:10px 8px;font-size:11px}.row{align-items:flex-start}.tag{white-space:normal;text-align:center}.split{grid-template-columns:1fr}.grid{gap:8px}.tile{padding:14px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* Lobby / waiting room */
+.lobby-banner{background:linear-gradient(145deg,#fffefa 60%,#f7efdf);border-color:#e8d9b0}
+.lobby-banner h2{color:#5a4a20}
+.lobby-banner h2:after{background:var(--gold)}
+.lobby-players{display:flex;flex-direction:column;gap:10px}
+.lobby-player{display:flex;align-items:center;gap:12px;padding:10px 12px;background:#f8f7f0;border:1px solid var(--line);border-radius:14px}
+.lobby-avatar{font-size:28px;line-height:1;width:42px;text-align:center}
+.tag.gold{background:var(--gold-pale);color:#7a5a18;border-color:#e5d4a0}
+
+.lobby-game-card{overflow:hidden}
+.gift-area{
+  position:relative;
+  height:260px;
+  margin:12px 0 10px;
+  border-radius:16px;
+  background:
+    radial-gradient(ellipse at 20% 10%,rgba(201,155,72,.15),transparent 40%),
+    radial-gradient(ellipse at 80% 0%,rgba(45,102,80,.12),transparent 35%),
+    linear-gradient(180deg,#1a3a2e 0%,#244a3a 55%,#1e3329 100%);
+  border:1px solid #2a4a3c;
+  overflow:hidden;
+  touch-action:manipulation;
+  user-select:none;
+}
+.gift-area-hint{
+  position:absolute;
+  bottom:10px;
+  left:0;right:0;
+  text-align:center;
+  color:rgba(255,253,246,.45);
+  font-size:12px;
+  pointer-events:none;
+  letter-spacing:.3px;
+}
+.falling-gift{
+  position:absolute;
+  transform:translate(-50%,-50%);
+  font-size:34px;
+  line-height:1;
+  background:transparent;
+  border:none;
+  padding:8px;
+  margin:0;
+  width:auto;
+  min-height:0;
+  box-shadow:none;
+  filter:drop-shadow(0 4px 6px rgba(0,0,0,.25));
+  cursor:pointer;
+  z-index:2;
+  transition:transform .08s ease;
+}
+.falling-gift:active{transform:translate(-50%,-50%) scale(1.25)}
+.falling-gift:hover{transform:translate(-50%,-50%) scale(1.12)}
+.catch-fx{
+  position:absolute;
+  transform:translate(-50%,-50%);
+  color:#e7c77e;
+  font-weight:800;
+  font-size:16px;
+  pointer-events:none;
+  animation:catchPop .85s ease-out forwards;
+  z-index:5;
+  text-shadow:0 2px 6px rgba(0,0,0,.4);
+}
+@keyframes catchPop{
+  0%{opacity:1;transform:translate(-50%,-50%) scale(.8)}
+  40%{opacity:1;transform:translate(-50%,-80%) scale(1.15)}
+  100%{opacity:0;transform:translate(-50%,-120%) scale(1)}
+}
