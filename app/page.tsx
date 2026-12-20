@@ -101,20 +101,51 @@ export default function Home() {
     return ()=>{ clearInterval(spawn); clearInterval(tick); };
   },[gameRunning, room?.status]);
 
-  async function run(fn:()=>Promise<any>){
+  function translateAuthError(msg:string):string{
+    const m=(msg||"").toLowerCase();
+    if(m.includes("invalid login credentials")||m.includes("invalid credentials")) return "Неверный email или пароль";
+    if(m.includes("email not confirmed")) return "Email не подтверждён. Открой письмо и подтверди адрес";
+    if(m.includes("user already registered")||m.includes("already been registered")) return "Этот email уже зарегистрирован. Войди или используй другой";
+    if(m.includes("password should be at least")||m.includes("password is known to be weak")||m.includes("signup requires a strong password")) return "Пароль слишком короткий или простой. Минимум 8 символов";
+    if(m.includes("unable to validate email")||m.includes("invalid email")) return "Некорректный email. Проверь написание";
+    if(m.includes("email rate limit")||m.includes("over_email_send_rate_limit")) return "Слишком много попыток. Подожди пару минут и попробуй снова";
+    if(m.includes("rate limit")) return "Слишком много запросов. Подожди немного";
+    if(m.includes("network")||m.includes("fetch")) return "Проблема с сетью. Проверь интернет и попробуй снова";
+    if(m.includes("user not found")) return "Пользователь не найден";
+    if(m.includes("same password")) return "Новый пароль должен отличаться от старого";
+    return msg || "Не удалось выполнить действие";
+  }
+
+  async function run(fn:()=>Promise<any>, opts?:{skipNotice?:boolean}){
     setBusy(true);setError("");setNotice("");
     try{
       const result=await fn();
       if(result?.error)throw result.error;
-      setNotice("Готово");
+      if(!opts?.skipNotice) setNotice("Готово");
       await refresh();
     }catch(e:any){
-      setError(e?.message||"Не удалось выполнить действие");
+      setError(translateAuthError(e?.message||"Не удалось выполнить действие"));
     }finally{setBusy(false)}
   }
 
-  async function signIn(){if(!supabase)return;await run(async()=>{const {error}=await supabase!.auth.signInWithPassword({email,password});if(error)throw error;});}
-  async function signUp(){if(!supabase)return;await run(async()=>{const {error}=await supabase!.auth.signUp({email,password});if(error)throw error;setNotice("Аккаунт создан. Если включено подтверждение почты, открой письмо и подтверди адрес.");});}
+  async function signIn(){
+    if(!supabase)return;
+    if(!email.trim()||!password){setError("Введи email и пароль");return;}
+    await run(async()=>{
+      const {error}=await supabase!.auth.signInWithPassword({email:email.trim(),password});
+      if(error)throw error;
+    },{skipNotice:true});
+  }
+  async function signUp(){
+    if(!supabase)return;
+    if(!email.trim()||!password){setError("Введи email и пароль");return;}
+    if(password.length<8){setError("Пароль должен быть не короче 8 символов");return;}
+    await run(async()=>{
+      const {error}=await supabase!.auth.signUp({email:email.trim(),password});
+      if(error)throw error;
+      setNotice("Аккаунт создан. Если включено подтверждение почты, открой письмо и подтверди адрес.");
+    },{skipNotice:true});
+  }
   async function createRoom(){if(!supabase||!session)return;await run(async()=>{const {data,error}=await supabase!.rpc("create_game_room",{p_name:roomName});if(error)throw error;setNotice("Комната создана. Код: "+data+" — сейчас режим ожидания");await refresh();});}
   async function joinRoom(){if(!supabase||!session)return;await run(async()=>{const {error}=await supabase!.rpc("join_game_room",{p_code:roomCode.trim().toUpperCase(),p_display_name:myName.trim()});if(error)throw error;await refresh();});}
   async function operation(kind:string){if(!supabase||!room)return;await run(async()=>{const {error}=await supabase!.rpc("admin_money_operation",{p_room_id:room.id,p_player_id:opPlayer,p_kind:kind,p_amount:Number(opAmount),p_description:opReason||({credit:"Начисление",debit:"Списание",transfer:"Перевод"} as any)[kind]});if(error)throw error;});}
@@ -125,7 +156,20 @@ export default function Home() {
   async function endGame(){if(!supabase||!room)return;if(!window.confirm("Завершить партию для всех игроков? Данные сохранятся до запуска новой партии."))return;await run(async()=>{const {error}=await supabase!.rpc("admin_end_game",{p_room_id:room!.id});if(error)throw error;setNotice("Партия завершена. Администратор может начать новую.");});}
   async function startNewGame(){if(!supabase||!room)return;if(!window.confirm("Начать новую партию? Балансы и владения сбросятся, история операций очистится. Все снова попадут в комнату ожидания."))return;await run(async()=>{const {error}=await supabase!.rpc("admin_start_new_game",{p_room_id:room!.id});if(error)throw error;setNotice("Новая партия: комната ожидания. Можно играть в мини-игру и ждать старта.");setGameRunning(false);setGifts([]);});}
   async function startGameFromLobby(){if(!supabase||!room)return;if(!window.confirm("Начать игру для всех? Каждому начислится стартовый капитал + бонусы из мини-игры."))return;await run(async()=>{const {error}=await supabase!.rpc("admin_start_game",{p_room_id:room!.id});if(error)throw error;setNotice("Игра началась! 🎄");setGameRunning(false);setGifts([]);});}
-  async function leaveRoom(){if(!supabase||!room)return;if(isAdmin){setError("Администратор не может выйти из комнаты. Сначала заверши партию или передай управление.");return;}if(!window.confirm("Вернуться к вводу кода комнаты? Аккаунт останется активным, но ты выйдешь из этой партии."))return;await run(async()=>{const {error}=await supabase!.rpc("leave_game_room",{p_room_id:room!.id});if(error)throw error;setRoom(null);setPlayer(null);setPlayers([]);setProperties([]);setTransactions([]);setTab("home");setNotice("Ты вышел из комнаты. Можно подключиться к другой.");setGameRunning(false);setGifts([]);});}
+  async function leaveRoom(){
+    if(!supabase||!room)return;
+    const adminMsg="Выйти из комнаты? Ты сможешь создать новую или подключиться к другой. Текущая комната останется у игроков, но без тебя как админа.";
+    const playerMsg="Вернуться к вводу кода комнаты? Аккаунт останется активным, но ты выйдешь из этой партии.";
+    if(!window.confirm(isAdmin?adminMsg:playerMsg))return;
+    await run(async()=>{
+      const rpcName=isAdmin?"admin_leave_room":"leave_game_room";
+      const {error}=await supabase!.rpc(rpcName,{p_room_id:room!.id});
+      if(error)throw error;
+      setRoom(null);setPlayer(null);setPlayers([]);setProperties([]);setTransactions([]);setTab("home");
+      setNotice(isAdmin?"Ты вышел из комнаты. Можно создать новую или войти в другую.":"Ты вышел из комнаты. Можно подключиться к другой.");
+      setGameRunning(false);setGifts([]);
+    },{skipNotice:true});
+  }
 
   const catchGift = useCallback(async (gift: Gift) => {
     if (!supabase || !room || room.status !== "waiting") return;
@@ -236,6 +280,9 @@ export default function Home() {
               <input className="field" type="number" min="0" value={startingBalanceValue} onChange={e=>setStartingBalanceValue(e.target.value)}/>
             </label>
             <button className="btn light" disabled={busy} onClick={saveStartingBalance}>Сохранить стартовый капитал</button>
+            <hr style={{border:"none",borderTop:"1px solid var(--line)",margin:"18px 0 12px"}}/>
+            <p className="muted">Чтобы создать другую комнату — выйди из этой. Игроки останутся в текущей комнате.</p>
+            <button className="btn dark" disabled={busy} onClick={leaveRoom}>Выйти из комнаты</button>
           </section>
         )}
 
@@ -266,6 +313,10 @@ export default function Home() {
     {tab==="admin"&&isAdmin&&<>
       {room.status==="active"?<section className="card"><h2>Управление партией</h2><p className="muted">Заверши текущую партию, когда все закончили. После этого можно будет начать новую с комнатой ожидания.</p><button className="btn dark" disabled={busy} onClick={endGame}>Завершить игру</button></section>
       :room.status==="ended"?<section className="card"><h2>Партия завершена</h2><p className="muted">Игроки остаются в комнате. Начни новую партию — все снова попадут в комнату ожидания.</p><button className="btn" disabled={busy} onClick={startNewGame}>Начать новую игру</button></section>:null}
+      <section className="card"><h2>Комната</h2>
+        <p className="muted">Чтобы создать другую комнату — выйди из этой. Игроки останутся здесь, но без тебя как администратора.</p>
+        <button className="btn dark" disabled={busy} onClick={leaveRoom}>Выйти из комнаты</button>
+      </section>
       {room.status==="active"&&<>
         <section className="card"><h2>Денежная операция</h2>
           <label>Игрок<select className="field" value={opPlayer} onChange={e=>setOpPlayer(e.target.value)}><option value="">Выбери игрока</option>{players.map(p=><option key={p.id} value={p.id}>{p.display_name} · {p.balance} ₽</option>)}</select></label>
@@ -300,4 +351,3 @@ export default function Home() {
     <p className="muted small">Приложение использует общую базу данных. Не вводи реальные банковские данные — валюта здесь игровая.</p>
   </main></>;
 }
-
